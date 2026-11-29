@@ -34,9 +34,10 @@ ${D.products.map(p => `<div class="row"><div class="i">${p.images[0] ? `<img src
 }
 function pform() {
   const p = S.ed, ck = (id, l, v) => `<label class="chk"><input type="checkbox" id="${id}" ${v ? 'checked' : ''}> ${l}</label>`;
+  const categoryName = D.categories.find(c => c.id === p.categoryId)?.name || '';
   return `<h2 style="font-size:30px;margin:8px 0">${p.id ? 'Editar produto' : 'Novo produto'}</h2><div class="f">
 <div><label for="pn">Nome</label><input id="pn" value="${E(p.name)}"></div><div><label for="pd">Descrição</label><textarea id="pd" rows="4">${E(p.description)}</textarea></div>
-<div><label for="pc">Categoria</label><select id="pc"><option value="">Escolha…</option>${D.categories.map(c => `<option value="${c.id}" ${p.categoryId === c.id ? 'selected' : ''}>${E(c.name)}</option>`).join('')}</select></div>
+<div><label for="pc">Categoria</label><input id="pc" list="category-options" value="${E(categoryName)}" placeholder="Digite a categoria que quiser" maxlength="40"><datalist id="category-options">${D.categories.map(c => `<option value="${E(c.name)}">`).join('')}</datalist><small>Digite um nome próprio ou escolha uma sugestão. Uma categoria nova será criada ao salvar.</small></div>
 <div class="g2"><div><label for="pp">Preço (R$)</label><input id="pp" inputmode="decimal" value="${p.price || ''}"></div><div><label for="po">Preço promocional</label><input id="po" inputmode="decimal" value="${p.promoPrice || ''}"></div></div>
 <div><label for="ps">Tamanhos (separe por vírgula: P, M, G ou Tamanho único)</label><input id="ps" value="${E((p.sizes || []).join(', '))}"></div>
 <div><label for="px">Tamanhos indisponíveis</label><input id="px" value="${E((p.soldOut || []).join(', '))}"></div>
@@ -69,12 +70,12 @@ function conta() {
 
 const val = id => $(id).value.trim();
 function readP() {
-  const p = S.ed; Object.assign(p, { name: val('#pn'), description: val('#pd'), categoryId: val('#pc'), price: val('#pp'), promoPrice: val('#po'), sizes: val('#ps'), soldOut: val('#px'), colors: val('#pk'), stock: val('#pt'), available: $('#pa').checked, isNew: $('#pw').checked, bestSeller: $('#pb').checked, featured: $('#pf').checked }); return p;
+  const p = S.ed; Object.assign(p, { name: val('#pn'), description: val('#pd'), categoryName: val('#pc'), price: val('#pp'), promoPrice: val('#po'), sizes: val('#ps'), soldOut: val('#px'), colors: val('#pk'), stock: val('#pt'), available: $('#pa').checked, isNew: $('#pw').checked, bestSeller: $('#pb').checked, featured: $('#pf').checked }); return p;
 }
 const A = {
   tab(el) { S.tab = el.dataset.t; S.ed = null; S.bn = null; render() },
   out: () => run(async () => { await api('/logout', 'POST'); location.replace('/admin/login.html') }),
-  np() { S.ed = { name: '', description: '', categoryId: D.categories[0]?.id || '', price: '', promoPrice: '', sizes: [], soldOut: [], colors: [], stock: '', available: true, images: [] }; render() },
+  np() { S.ed = { name: '', description: '', categoryId: '', categoryName: '', price: '', promoPrice: '', sizes: [], soldOut: [], colors: [], stock: '', available: true, images: [] }; render() },
   ep(el) { S.ed = JSON.parse(JSON.stringify(D.products.find(p => p.id === el.dataset.id))); render() },
   cp() { S.ed = null; render() }, ri(el) { readP(); S.ed.images.splice(+el.dataset.i, 1); render() },
   sp: () => run(async () => { const p = readP(); await api(p.id ? '/products/' + p.id : '/products', p.id ? 'PUT' : 'POST', p); S.ed = null; await refresh(); toast('Produto salvo. Já está na loja.') }),

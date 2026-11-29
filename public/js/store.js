@@ -128,16 +128,27 @@ async function fin() {
   try { await load() } catch (e) { return toast('Sem conexão. Tente novamente.') }   // preços e estoque sempre atualizados
   const before = cart.length; cart = ld('um_cart', []).filter(c => P(c.id) && P(c.id).inStock);
   if (cart.length !== before) { sv('um_cart', cart); render(); return toast('Alguma peça ficou indisponível e foi removida do carrinho. Confira o total.') }
-  const L = []; let n = 0;
+  const L = []; let n = 0, t = totals();
   for (const c of cart) {
     const p = P(c.id);
     if ((p.sizes || []).length && (!c.size || (p.soldOut || []).includes(c.size))) return toast(`Escolha um tamanho disponível para ${p.name}.`);
     if ((p.colors || []).length && !c.color) return toast(`Escolha a cor de ${p.name}.`);
     if (c.qty > maxq(p)) return toast(`Só há ${p.stock} de ${p.name} em estoque.`);
-    n++; L.push(`${n}. Produto: ${p.name}${c.size ? `\n   Tamanho: ${c.size}` : ''}${c.color ? `\n   Cor: ${c.color}` : ''}\n   Quantidade: ${c.qty}\n   Valor: ${M(pr(p))}${c.qty > 1 ? ' cada' : ''}`);
+    const unit = pr(p), lineTotal = unit * c.qty, category = catName(p.categoryId);
+    const details = [
+      `Produto: ${p.name}`,
+      category ? `Categoria: ${category}` : '',
+      c.size ? `Tamanho: ${c.size}` : '',
+      c.color ? `Cor: ${c.color}` : '',
+      `Quantidade: ${c.qty}`,
+      `Valor unitário: ${M(unit)}${sale(p) ? ` (preço normal: ${M(p.price)})` : ''}`,
+      `Total do item: ${M(lineTotal)}`
+    ].filter(Boolean);
+    n++; L.push(`${n}. ${details.join('\n   ')}`);
   }
-  const t = totals(), ex = [['Nome', dados.n], ['Cidade', dados.c], ['Bairro', dados.b], ['Preferência', dados.d]].filter(x => x[1]).map(x => `${x[0]}: ${x[1]}`).join('\n');
-  const msg = `Olá! Fiz um pedido pelo catálogo digital da ${D.s.name} e gostaria de finalizar minha compra! 🛍️\n\nMEU PEDIDO:\n\n${L.join('\n\n')}\n\n━━━━━━━━━━━━━━━━\n\nRESUMO DO PEDIDO\n\nSubtotal: ${M(t.sub)}\nDesconto: ${M(t.dis)}\nFrete: A combinar\n\nTOTAL DOS PRODUTOS: ${M(t.tot)}\n${ex ? `\nMEUS DADOS:\n${ex}\n` : ''}\nGostaria de confirmar a disponibilidade dos produtos e combinar a entrega e a forma de pagamento.\n\nAguardo atendimento! ❤️`;
+  const ex = [['Nome', dados.n], ['Cidade', dados.c], ['Bairro', dados.b], ['Preferência', dados.d]].filter(x => x[1]).map(x => `${x[0]}: ${x[1]}`).join('\n');
+  const discount = t.dis > 0 ? `Desconto: -${M(t.dis)}\n` : '';
+  const msg = `Olá! Fiz um pedido pelo catálogo digital da ${D.s.name} e gostaria de finalizar minha compra! 🛍️\n\n*MEU PEDIDO*\n\n${L.join('\n\n')}\n\n━━━━━━━━━━━━━━━━\n\n*RESUMO DO PEDIDO*\nSubtotal: ${M(t.sub)}\n${discount}Frete: a combinar\n\n*TOTAL DOS PRODUTOS (sem frete): ${M(t.tot)}*\nO frete será combinado com a loja.\n${ex ? `\n*MEUS DADOS*:\n${ex}\n` : ''}\nGostaria de confirmar a disponibilidade dos produtos e combinar a entrega e a forma de pagamento.\n\nAguardo atendimento! ❤️`;
   location.href = wa(msg);
 }
 
