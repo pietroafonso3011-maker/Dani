@@ -15,8 +15,7 @@ const defaults = () => ({
     instagram: 'https://www.instagram.com/use_modas_01?cnvx=aTh6YnBwczZyc29m',
     logo: '/img/logo.jpg', promoText: '', hours: '', contact: '', delivery: '', privacy: ''
   },
-  categories: ['Blusas', 'Calças', 'Vestidos', 'Conjuntos', 'Saias', 'Shorts', 'Croppeds', 'Jaquetas']
-    .map((name, i) => ({ id: 'c' + (i + 1), name })),
+  categories: [],
   banners: [], products: [], users: [], sessions: []
 });
 
