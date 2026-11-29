@@ -2,8 +2,11 @@
 const fs = require('fs');
 const path = require('path');
 
-const DATA = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
-const UPLOADS = process.env.UPLOAD_DIR || path.join(__dirname, '..', 'uploads');
+// Funções Vercel não podem gravar na pasta do deploy. O fallback em /tmp evita
+// a falha de inicialização; configure armazenamento persistente antes do uso do painel.
+const VERCEL_TMP = process.env.VERCEL === '1' ? '/tmp/use-modas' : null;
+const DATA = process.env.DATA_DIR || (VERCEL_TMP ? path.join(VERCEL_TMP, 'data') : path.join(__dirname, '..', 'data'));
+const UPLOADS = process.env.UPLOAD_DIR || (VERCEL_TMP ? path.join(VERCEL_TMP, 'uploads') : path.join(__dirname, '..', 'uploads'));
 const FILE = path.join(DATA, 'db.json');
 
 const defaults = () => ({
