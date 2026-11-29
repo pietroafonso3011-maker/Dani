@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Entrar — Painel Use Modas</title><link rel="icon" href="/img/logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css"></head>
+<body><div class="lg"><img src="/img/logo.jpg" alt="Use Modas"><h1 style="font-size:34px;margin-top:12px">Painel da loja</h1>
+<form id="f"><div><label for="u">Usuário</label><input id="u" autocomplete="username" autocapitalize="none" required></div>
+<div><label for="p">Senha</label><input id="p" type="password" autocomplete="current-password" required></div>
+<div class="err" id="e" role="alert"></div><button class="btn" id="b">Entrar</button></form>
+<p style="color:var(--mu);font-size:13px;margin-top:18px">Você continua conectada até clicar em “Sair”.</p></div>
+<script>
+fetch('/api/admin/me').then(r=>{if(r.ok)location.replace('/admin/')});
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const b=document.getElementById('b'),er=document.getElementById('e');er.textContent='';b.disabled=true;
+try{const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:document.getElementById('u').value,password:document.getElementById('p').value})});
+const j=await r.json();if(r.ok)location.replace('/admin/');else{er.textContent=j.error||'Erro ao entrar.';b.disabled=false}}catch(x){er.textContent='Sem conexão. Tente novamente.';b.disabled=false}});
+</script></body></html>
