@@ -79,7 +79,7 @@ function render() {
   const s = D.s, cnt = cart.reduce((a, c) => a + c.qty, 0);
   const sizes = [...new Set(D.p.flatMap(p => p.sizes || []))];
   document.title = s.name + ' — Catálogo de moda feminina';
-  $('#app').innerHTML = `<header><div></div><a href="/" data-a="home" aria-label="${E(s.name)}"><img class="logo" src="${E(s.logo)}" alt="${E(s.name)}"></a>
+  $('#app').innerHTML = `<header><div></div><a class="brand" href="/" data-a="home" aria-label="${E(s.name)}"><img class="logo" src="${E(s.logo)}" alt=""><span>${E(s.name)}</span></a>
 <div class="r"><button class="ib" data-a="fo" aria-label="Favoritos" aria-pressed="${S.fo}">${S.fo ? '♥' : '♡'}</button><button class="ib" data-a="cart" aria-label="Carrinho com ${cnt} itens">🛍<span class="bd">${cnt}</span></button></div></header>
 ${s.promoText ? `<div style="background:var(--tx);color:var(--bg);text-align:center;padding:8px;font-size:13px">${E(s.promoText)}</div>` : ''}
 ${hero()}
@@ -88,7 +88,7 @@ ${hero()}
 <select id="so" aria-label="Ordenar"><option value="rel">Ordenar</option><option value="min">Menor preço</option><option value="max">Maior preço</option><option value="new">Novidades</option></select></div>
 <div class="fl"><label><input type="checkbox" id="av" ${S.onlyAv ? 'checked' : ''}> Só disponíveis</label>${sizes.length ? `<label>Tamanho <select id="sz" style="padding:8px"><option value="">Todos</option>${sizes.map(z => `<option ${S.size === z ? 'selected' : ''}>${E(z)}</option>`).join('')}</select></label>` : ''}</div>
 <div id="g">${body()}</div></main>
-<footer><div class="wrap"><div><img class="logo" style="width:84px;height:84px" src="${E(s.logo)}" alt=""><p style="max-width:28em">Catálogo digital de moda feminina. Escolha suas peças e finalize pelo WhatsApp.</p>${s.hours ? `<p>Atendimento: ${E(s.hours)}</p>` : ''}${s.contact ? `<p>${E(s.contact)}</p>` : ''}</div>
+<footer><div class="wrap"><div><div class="brand footer-brand"><img class="logo" style="width:64px;height:64px" src="${E(s.logo)}" alt=""><span>${E(s.name)}</span></div><p style="max-width:28em">Catálogo digital de moda feminina. Escolha suas peças e finalize pelo WhatsApp.</p>${s.hours ? `<p>Atendimento: ${E(s.hours)}</p>` : ''}${s.contact ? `<p>${E(s.contact)}</p>` : ''}</div>
 <div><h3>Navegar</h3><a href="#cat">Categorias</a><button data-a="cat" data-c="Novidades">Novidades</button><button data-a="cat" data-c="Sale">Sale</button></div>
 <div><h3>Contato</h3>${s.instagram ? `<a href="${E(s.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ''}<a href="${wa('Olá!')}" target="_blank" rel="noopener">WhatsApp</a></div>
 <div><h3>Informações</h3>${s.delivery ? '<button data-a="info" data-i="delivery">Entregas e trocas</button>' : ''}${s.privacy ? '<button data-a="info" data-i="privacy">Política de privacidade</button>' : ''}</div></div></footer>

@@ -10,6 +10,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 header .r{display:flex;justify-content:flex-end;gap:2px}.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative;font-size:19px}
 .ib:hover{background:var(--nu)}.bd{position:absolute;top:4px;right:2px;background:var(--tx);color:var(--bg);font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center}
 .logo{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid var(--ln);display:block}
+.brand{display:flex;align-items:center;gap:9px;color:var(--tx);text-decoration:none;font:500 25px/1 'Cormorant Garamond',Georgia,serif;white-space:nowrap}.footer-brand{width:max-content;margin-bottom:12px}.footer-brand .logo{border:0;background:transparent}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 .hero{background:var(--nu);display:grid;min-height:340px}.hero>div{padding:48px 16px;max-width:1180px;margin:0 auto;width:100%;align-self:center}
 .hero h1{font-size:clamp(38px,8vw,72px);max-width:11em}.hero p{color:var(--mu);margin:14px 0 24px;max-width:30em}

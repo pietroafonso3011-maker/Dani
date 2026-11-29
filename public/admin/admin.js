@@ -20,7 +20,7 @@ const inStock = p => p.available !== false && (p.stock == null || p.stock > 0);
 
 function render() {
   const tabs = [['r', 'Resumo'], ['p', 'Produtos'], ['c', 'Categorias'], ['b', 'Banners'], ['l', 'Loja'], ['a', 'Conta']];
-  $('#app').innerHTML = `<div class="top"><div style="display:flex;gap:10px;align-items:center"><img src="${E(D.settings.logo)}" alt=""><b>Painel</b></div><div class="acts"><a class="btn o s" href="/" target="_blank" style="text-decoration:none;display:grid;place-items:center">Ver loja</a><button class="btn o s" data-a="out">Sair</button></div></div>
+  $('#app').innerHTML = `<div class="top"><div style="display:flex;gap:10px;align-items:center"><img src="${E(D.settings.logo)}" alt=""><b>Loja · Painel</b></div><div class="acts"><a class="btn o s" href="/" target="_blank" style="text-decoration:none;display:grid;place-items:center">Ver loja</a><button class="btn o s" data-a="out">Sair</button></div></div>
 <div class="tabs">${tabs.map(t => `<button data-a="tab" data-t="${t[0]}" aria-pressed="${S.tab === t[0]}">${t[1]}</button>`).join('')}</div><main>${S.tab === 'r' ? resumo() : S.tab === 'p' ? (S.ed ? pform() : plist()) : S.tab === 'c' ? cats() : S.tab === 'b' ? banners() : S.tab === 'l' ? loja() : conta()}</main>`;
 }
 function resumo() {
@@ -61,7 +61,7 @@ ${x.image ? `<div class="th"><div><img src="${E(x.image)}" alt="" style="width:1
 }
 function loja() {
   const s = D.settings, f = (k, l, t) => `<div><label for="s_${k}">${l}</label>${t ? `<textarea id="s_${k}" rows="3" data-s="${k}">${E(s[k])}</textarea>` : `<input id="s_${k}" data-s="${k}" value="${E(s[k])}">`}</div>`;
-  return `<h2 style="font-size:30px;margin:8px 0">Loja</h2><div class="f">${f('name', 'Nome da loja')}${f('whatsapp', 'WhatsApp (55 + DDD + número, só dígitos)')}${f('instagram', 'Link do Instagram')}${f('promoText', 'Faixa promocional (topo do site)')}${f('hours', 'Horário de atendimento')}${f('contact', 'Informações de contato')}${f('delivery', 'Entregas e trocas', 1)}${f('privacy', 'Política de privacidade', 1)}
+  return `<h2 style="font-size:30px;margin:8px 0">Loja</h2><div class="f">${f('name', 'Nome da loja')}${f('whatsapp', 'WhatsApp (DDD + número; código 55 automático)')}${f('instagram', 'Link do Instagram')}${f('promoText', 'Faixa promocional (topo do site)')}${f('hours', 'Horário de atendimento')}${f('contact', 'Informações de contato')}${f('delivery', 'Entregas e trocas', 1)}${f('privacy', 'Política de privacidade', 1)}
 <div><label for="lg">Trocar logo</label><input id="lg" type="file" accept="image/*" data-up="logo"></div><button class="btn" data-a="ss">Salvar loja</button></div>`;
 }
 function conta() {

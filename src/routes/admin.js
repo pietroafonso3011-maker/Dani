@@ -128,8 +128,9 @@ router.put('/banners', (req, res) => {
 });
 router.put('/settings', (req, res) => {
   const s = db.get().settings, b = req.body;
-  const wa = str(b.whatsapp, 20).replace(/\D/g, '');
-  if (wa.length < 12) return bad(res, 'WhatsApp inválido. Use o formato 55 + DDD + número.');
+  let wa = str(b.whatsapp, 20).replace(/\D/g, '');
+  if (wa.length === 10 || wa.length === 11) wa = '55' + wa;
+  if (wa.length < 12) return bad(res, 'WhatsApp inválido. Informe o DDD e o número.');
   if (b.instagram && !/^https:\/\//.test(b.instagram)) return bad(res, 'O link do Instagram deve começar com https://');
   Object.assign(s, { whatsapp: wa, instagram: str(b.instagram, 300), name: str(b.name, 60) || s.name,
     promoText: str(b.promoText, 160), hours: str(b.hours, 160), contact: str(b.contact, 300),
