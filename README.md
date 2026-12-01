@@ -30,4 +30,11 @@ Faça backup periódico das duas pastas.
 
 
 ## Experiência visual
+
 A vitrine inclui animações de entrada ao rolar, profundidade visual no banner, microinterações e inclinação 3D sutil nos cartões em computadores. Os efeitos respeitam `prefers-reduced-motion` e não exigem bibliotecas extras.
+
+## Conversão, SEO e segurança
+
+A aplicação inclui `404.html`, `obrigado.html`, `privacidade.html`, `robots.txt`, `sitemap.xml`, breadcrumbs, FAQ, cases, CTAs de WhatsApp, rota configurável, dados estruturados de negócio, metadados sociais e CTA expandido no mobile. Avaliações, endereço, promessa de atendimento e Google Analytics só aparecem quando dados reais são configurados no painel.
+
+O servidor envia headers de segurança, limita tentativas de login, usa cookies HttpOnly seguros em HTTPS, verifica a origem das mutações administrativas, valida entradas e mantém `data/`, `uploads/` e arquivos `.env` fora do Git. Em produção, defina `ADMIN_USER` e `ADMIN_PASS` antes da primeira execução; não existe mais senha administrativa padrão.

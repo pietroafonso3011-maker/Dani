@@ -6,7 +6,7 @@ const M = n => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 
 const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch (e) { return d } };
 const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
 
-let D = { s: {}, cats: [], banners: [], p: [] }, cart = ld('um_cart', []), fav = ld('um_fav', []);
+let D = { s: {}, cats: [], banners: [], testimonials: [], p: [] }, cart = ld('um_cart', []), fav = ld('um_fav', []);
 const S = { cat: 'Todos', q: '', sort: 'rel', fo: false, onlyAv: false, size: '', m: null, sel: {}, qty: 1, img: 0, zm: false, cart: false, info: null };
 const P = id => D.p.find(x => x.id === id);
 const pr = p => p.promoPrice && p.promoPrice < p.price ? p.promoPrice : p.price;
@@ -20,7 +20,7 @@ function toast(m) { const t = document.createElement('div'); t.className = 'toas
 
 async function load() {
   const [s, p] = await Promise.all([fetch('/api/store').then(r => r.json()), fetch('/api/products').then(r => r.json())]);
-  D = { s: s.settings, cats: s.categories, banners: s.banners, p };
+  D = { s: s.settings, cats: s.categories, banners: s.banners, testimonials: s.testimonials || [], p };
   cart = cart.filter(c => P(c.id)); sv('um_cart', cart);
 }
 
@@ -51,13 +51,26 @@ function card(p) {
 const gridOf = l => l.length ? `<div class="grid">${l.map(card).join('')}</div>` : '<div class="em"><p>Nenhuma peça encontrada com esses filtros.</p></div>';
 const sec = (t, l) => l.length ? `<section class="sec"><div class="sec"><h2>${t}</h2></div><div class="grid">${l.slice(0, 4).map(card).join('')}</div></section>` : '';
 
+function trustSections() {
+  const s = D.s, cases = D.testimonials.length ? `<div class="case-grid">${D.testimonials.map(t => `<figure class="case"><div class="stars" aria-label="${t.rating} de 5 estrelas">${'★'.repeat(t.rating)}${'☆'.repeat(5 - t.rating)}</div><blockquote>“${E(t.text)}”</blockquote><figcaption>${E(t.name)}${t.date ? ` · ${E(t.date)}` : ''}</figcaption></figure>`).join('')}</div>` : `<div class="empty-trust"><p>As primeiras avaliações de clientes aparecerão aqui após autorização delas.</p><a class="text-link" href="${wa('Olá! Gostaria de enviar uma avaliação sobre minha compra.') }" target="_blank" rel="noopener">Enviar uma avaliação</a></div>`;
+  const map = s.mapsUrl || (s.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}` : '');
+  return `<section class="trust-band reveal" id="sobre"><div><p class="eyebrow">A experiência Use Modas</p><h2>Escolha com calma. Compre com confiança.</h2><p>${E(s.responseTime || 'Atendimento próximo pelo WhatsApp, com confirmação de disponibilidade antes da compra.')}</p><a class="btn" href="${wa('Olá! Quero conhecer a coleção da ' + s.name + '.') }" target="_blank" rel="noopener">Falar com a Dani</a></div><div class="benefits"><div><strong>01</strong><span>Curadoria feminina</span></div><div><strong>02</strong><span>Pedido acompanhado</span></div><div><strong>03</strong><span>Compra confirmada no WhatsApp</span></div></div></section><section class="content-section" id="cases"><div class="sec"><div><p class="eyebrow">Cases e avaliações</p><h2>Quem compra, conta</h2></div></div>${cases}</section><section class="content-section faq" id="faq"><div class="sec"><div><p class="eyebrow">Dúvidas rápidas</p><h2>Antes de pedir</h2></div></div><details><summary>Como faço meu pedido?</summary><p>Escolha uma peça, selecione as opções disponíveis e toque em “Finalizar pelo WhatsApp”. A equipe confirma tudo com você.</p></details><details><summary>Como confirmo tamanho e cor?</summary><p>As opções disponíveis aparecem no detalhe do produto. Se precisar de ajuda, envie uma mensagem antes de finalizar.</p></details><details><summary>Como funciona a entrega?</summary><p>${E(s.delivery || 'As opções de entrega ou retirada são combinadas diretamente com a loja.')}</p></details><details><summary>Em quanto tempo tenho resposta?</summary><p>${E(s.responseTime || 'O tempo varia conforme o horário. Fale conosco pelo WhatsApp para uma resposta atualizada.')}</p></details><details><summary>Posso trocar uma peça?</summary><p>Consulte as condições de troca diretamente com a loja antes de concluir o pedido.</p></details></section><section class="content-section route-card" id="contato"><div><p class="eyebrow">Visite ou fale com a gente</p><h2>Seu próximo look começa aqui.</h2><p>${E(s.address || s.contact || 'Atendimento online pelo WhatsApp.')}</p></div><div class="utility-actions"><a class="btn" href="${wa('Olá! Vim pelo site e quero atendimento.') }" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>${map ? `<a class="btn o" href="${E(map)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}</div></section>`;
+}
+
+function analytics(id) {
+  if (!/^G-[A-Z0-9-]+$/i.test(id || '')) return;
+  if (window.gtag) return;
+  const sc = document.createElement('script'); sc.async = true; sc.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`; document.head.appendChild(sc);
+  window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); }; window.gtag('js', new Date()); window.gtag('config', id, { anonymize_ip: true });
+}
+
 function body() {
-  if (!D.p.length) return `<div class="em"><h2>Catálogo em preparação</h2><p>Em breve as primeiras peças estarão aqui. Fale com a loja pelo WhatsApp enquanto isso.</p><a class="btn" href="${wa('Olá! Vim pelo catálogo da ' + D.s.name + '.')}" target="_blank" rel="noopener">Falar no WhatsApp</a></div>`;
+  if (!D.p.length) return `<div class="em"><h2>Catálogo em preparação</h2><p>Em breve as primeiras peças estarão aqui. Fale com a loja pelo WhatsApp enquanto isso.</p><a class="btn" href="${wa('Olá! Vim pelo catálogo da ' + D.s.name + '.')}" target="_blank" rel="noopener">Falar no WhatsApp</a></div>` + trustSections();
   const home = S.cat === 'Todos' && !S.q && !S.fo && !S.onlyAv && !S.size;
   if (!home) return gridOf(list());
   return sec('Mais vendidos', D.p.filter(p => p.bestSeller)) + sec('Novidades', D.p.filter(p => p.isNew)) +
     sec('Ofertas especiais', D.p.filter(sale)) + sec('Em destaque', D.p.filter(p => p.featured)) +
-    `<section class="sec" id="colecao"><div class="sec"><h2>Nossa coleção</h2></div>${gridOf(list())}</section>`;
+    `<section class="sec" id="colecao"><div class="sec"><div><p class="eyebrow">Peças escolhidas para você</p><h2>Nossa coleção</h2></div></div>${gridOf(list())}</section>` + trustSections();
 }
 
 function hero() {
@@ -78,22 +91,26 @@ function autoplay() { clearInterval(ht); if (!matchMedia('(prefers-reduced-motio
 function render() {
   const s = D.s, cnt = cart.reduce((a, c) => a + c.qty, 0);
   const sizes = [...new Set(D.p.flatMap(p => p.sizes || []))];
-  document.title = s.name + ' — Catálogo de moda feminina';
+  document.title = S.m && P(S.m) ? `${P(S.m).name} — ${s.name}` : `${s.name} — Catálogo de moda feminina`;
+  const canonical = document.querySelector('link[rel=canonical]'); if (canonical) canonical.href = location.origin + location.pathname;
+  analytics(s.analyticsId);
+  const schema = $('#business-schema'); if (schema) schema.textContent = JSON.stringify({'@context':'https://schema.org','@type':'ClothingStore',name:s.name,url:location.origin,logo:location.origin + (s.logo || '/img/logo.jpg'),image:location.origin + (s.logo || '/img/logo.jpg'),telephone:s.whatsapp ? '+' + s.whatsapp : undefined,address:s.address || undefined,sameAs:s.instagram ? [s.instagram] : []});
   $('#app').innerHTML = `<header><div></div><a href="/" data-a="home" aria-label="${E(s.name)}"><img class="logo" src="${E(s.logo)}" alt="${E(s.name)}"></a>
 <div class="r"><button class="ib" data-a="fo" aria-label="Favoritos" aria-pressed="${S.fo}">${S.fo ? '♥' : '♡'}</button><button class="ib" data-a="cart" aria-label="Carrinho com ${cnt} itens">🛍<span class="bd">${cnt}</span></button></div></header>
 ${s.promoText ? `<div style="background:var(--tx);color:var(--bg);text-align:center;padding:8px;font-size:13px">${E(s.promoText)}</div>` : ''}
 ${hero()}
+<div class="breadcrumbs wrap" aria-label="Breadcrumbs"><a href="/">Início</a><span aria-hidden="true">/</span><span>Catálogo</span></div>
 <nav class="chips" id="cat" aria-label="Categorias">${['Todos', 'Novidades', ...D.cats.map(c => c.name), 'Sale'].map(c => `<button class="chip" data-a="cat" data-c="${E(c)}" aria-pressed="${S.cat === c}">${E(c)}</button>`).join('')}</nav>
-<main class="wrap"><div class="bar"><input id="q" type="search" placeholder="Buscar por nome, cor ou categoria" value="${E(S.q)}" aria-label="Buscar" style="flex:1;padding:11px 12px;border:1px solid var(--ln);border-radius:2px;background:var(--sf)">
+<main class="wrap" id="conteudo"><div class="bar"><input id="q" type="search" placeholder="Buscar por nome, cor ou categoria" value="${E(S.q)}" aria-label="Buscar" style="flex:1;padding:11px 12px;border:1px solid var(--ln);border-radius:2px;background:var(--sf)">
 <select id="so" aria-label="Ordenar"><option value="rel">Ordenar</option><option value="min">Menor preço</option><option value="max">Maior preço</option><option value="new">Novidades</option></select></div>
 <div class="fl"><label><input type="checkbox" id="av" ${S.onlyAv ? 'checked' : ''}> Só disponíveis</label>${sizes.length ? `<label>Tamanho <select id="sz" style="padding:8px"><option value="">Todos</option>${sizes.map(z => `<option ${S.size === z ? 'selected' : ''}>${E(z)}</option>`).join('')}</select></label>` : ''}</div>
 <div id="g">${body()}</div></main>
 <footer><div class="wrap"><div><img class="logo" style="width:84px;height:84px" src="${E(s.logo)}" alt=""><p style="max-width:28em">Catálogo digital de moda feminina. Escolha suas peças e finalize pelo WhatsApp.</p>${s.hours ? `<p>Atendimento: ${E(s.hours)}</p>` : ''}${s.contact ? `<p>${E(s.contact)}</p>` : ''}</div>
-<div><h3>Navegar</h3><a href="#cat">Categorias</a><button data-a="cat" data-c="Novidades">Novidades</button><button data-a="cat" data-c="Sale">Sale</button></div>
+<div><h3>Navegar</h3><a href="#cat">Categorias</a><a href="#sobre">Sobre a loja</a><a href="#cases">Cases</a><a href="#faq">FAQ</a><button data-a="cat" data-c="Novidades">Novidades</button><button data-a="cat" data-c="Sale">Sale</button></div>
 <div><h3>Contato</h3>${s.instagram ? `<a href="${E(s.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ''}<a href="${wa('Olá!')}" target="_blank" rel="noopener">WhatsApp</a></div>
-<div><h3>Informações</h3>${s.delivery ? '<button data-a="info" data-i="delivery">Entregas e trocas</button>' : ''}${s.privacy ? '<button data-a="info" data-i="privacy">Política de privacidade</button>' : ''}</div></div></footer>
-<a class="wa" href="${wa('Olá! Vim pelo catálogo da ' + s.name + '.')}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">✆</a>
-${S.m ? prod() : ''}${S.cart ? cartV() : ''}${S.info ? `<div class="ov c" data-a="x"><div class="pn"><h2>${S.info === 'delivery' ? 'Entregas e trocas' : 'Política de privacidade'}</h2><p style="white-space:pre-wrap">${E(D.s[S.info])}</p><button class="btn o" data-a="x">Fechar</button></div></div>` : ''}`;
+<div><h3>Informações</h3>${s.delivery ? '<button data-a="info" data-i="delivery">Entregas e trocas</button>' : ''}<a href="/privacidade.html">Política de privacidade</a><a href="/obrigado.html">Página de obrigado</a>${s.terms ? '<button data-a="info" data-i="terms">Termos de compra</button>' : ''}</div></div></footer>
+<a class="wa" href="${wa('Olá! Vim pelo catálogo da ' + s.name + '.')}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><span aria-hidden="true">✆</span><b>Falar com a Dani</b></a>
+${S.m ? prod() : ''}${S.cart ? cartV() : ''}${S.info ? `<div class="ov c" data-a="x"><div class="pn"><h2>${S.info === 'delivery' ? 'Entregas e trocas' : S.info === 'terms' ? 'Termos de compra' : 'Política de privacidade'}</h2><p style="white-space:pre-wrap">${E(D.s[S.info])}</p><button class="btn o" data-a="x">Fechar</button></div></div>` : ''}`;
   $('#so').value = S.sort; go(hi); autoplay(); setupMotion();
 }
 
@@ -138,7 +155,7 @@ async function fin() {
   }
   const t = totals(), ex = [['Nome', dados.n], ['Cidade', dados.c], ['Bairro', dados.b], ['Preferência', dados.d]].filter(x => x[1]).map(x => `${x[0]}: ${x[1]}`).join('\n');
   const msg = `Olá! Fiz um pedido pelo catálogo digital da ${D.s.name} e gostaria de finalizar minha compra! 🛍️\n\nMEU PEDIDO:\n\n${L.join('\n\n')}\n\n━━━━━━━━━━━━━━━━\n\nRESUMO DO PEDIDO\n\nSubtotal: ${M(t.sub)}\nDesconto: ${M(t.dis)}\nFrete: A combinar\n\nTOTAL DOS PRODUTOS: ${M(t.tot)}\n${ex ? `\nMEUS DADOS:\n${ex}\n` : ''}\nGostaria de confirmar a disponibilidade dos produtos e combinar a entrega e a forma de pagamento.\n\nAguardo atendimento! ❤️`;
-  location.href = wa(msg);
+  window.open(wa(msg), '_blank', 'noopener'); location.href = '/obrigado.html';
 }
 
 

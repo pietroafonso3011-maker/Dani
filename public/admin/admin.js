@@ -60,8 +60,8 @@ ${x.image ? `<div class="th"><div><img src="${E(x.image)}" alt="" style="width:1
 }
 function loja() {
   const s = D.settings, f = (k, l, t) => `<div><label for="s_${k}">${l}</label>${t ? `<textarea id="s_${k}" rows="3" data-s="${k}">${E(s[k])}</textarea>` : `<input id="s_${k}" data-s="${k}" value="${E(s[k])}">`}</div>`;
-  return `<h2 style="font-size:30px;margin:8px 0">Loja</h2><div class="f">${f('name', 'Nome da loja')}${f('whatsapp', 'WhatsApp (55 + DDD + número, só dígitos)')}${f('instagram', 'Link do Instagram')}${f('promoText', 'Faixa promocional (topo do site)')}${f('hours', 'Horário de atendimento')}${f('contact', 'Informações de contato')}${f('delivery', 'Entregas e trocas', 1)}${f('privacy', 'Política de privacidade', 1)}
-<div><label for="lg">Trocar logo</label><input id="lg" type="file" accept="image/*" data-up="logo"></div><button class="btn" data-a="ss">Salvar loja</button></div>`;
+  return `<h2 style="font-size:30px;margin:8px 0">Loja</h2><div class="f">${f('name', 'Nome da loja')}${f('whatsapp', 'WhatsApp (55 + DDD + número, só dígitos)')}${f('instagram', 'Link do Instagram')}${f('promoText', 'Faixa promocional (topo do site)')}${f('hours', 'Horário de atendimento')}${f('responseTime', 'Promessa de atendimento (sem inventar prazo)')}${f('contact', 'Informações de contato')}${f('address', 'Endereço para rota')}${f('mapsUrl', 'Link personalizado do mapa')}${f('analyticsId', 'Google Analytics 4 (G-XXXXXXXXXX)')}${f('delivery', 'Entregas e trocas', 1)}${f('privacy', 'Política de privacidade', 1)}${f('terms', 'Termos de compra', 1)}
+  <div><label for="lg">Trocar logo</label><input id="lg" type="file" accept="image/*" data-up="logo"></div><button class="btn" data-a="ss">Salvar loja</button></div>`;
 }
 function conta() {
   return `<h2 style="font-size:30px;margin:8px 0">Conta</h2><div class="f"><div><label for="pw0">Senha atual</label><input id="pw0" type="password" autocomplete="current-password"></div><div><label for="pw1">Nova senha (mínimo 8 caracteres)</label><input id="pw1" type="password" autocomplete="new-password"></div><button class="btn" data-a="pw">Trocar senha</button></div>`;

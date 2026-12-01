@@ -10,6 +10,15 @@ const bad = (res, msg, code = 400) => res.status(code).json({ error: msg });
 const str = (v, max = 500) => String(v ?? '').trim().slice(0, max);
 const list = v => (Array.isArray(v) ? v : String(v || '').split(',')).map(x => str(x, 40)).filter(Boolean);
 const money = v => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN; };
+const mutating = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const sameOrigin = (req, res, next) => {
+  if (!mutating.has(req.method)) return next();
+  const origin = req.get('origin');
+  if (!origin) return next();
+  const expected = `${req.protocol}://${req.get('host')}`;
+  if (origin !== expected) return bad(res, 'Origem não autorizada.', 403);
+  next();
+};
 
 // ---------- sessão ----------
 router.post('/login', auth.loginLimiter, (req, res) => {
@@ -24,7 +33,7 @@ router.get('/me', (req, res) => {
   u ? res.json({ user: u.username }) : bad(res, 'Não autenticado.', 401);
 });
 
-router.use(auth.requireAuth);
+router.use(sameOrigin, auth.requireAuth);
 
 // ---------- upload de imagens ----------
 const EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
@@ -46,8 +55,17 @@ const dropFile = url => {
 
 // ---------- dados ----------
 router.get('/data', (req, res) => {
-  const { settings, categories, banners, products } = db.get();
-  res.json({ settings, categories, banners, products });
+  const { settings, categories, banners, products, testimonials } = db.get();
+  res.json({ settings, categories, banners, products, testimonials: testimonials || [] });
+});
+
+// ---------- avaliações autorizadas ----------
+router.put('/testimonials', (req, res) => {
+  const arr = Array.isArray(req.body.testimonials) ? req.body.testimonials : [];
+  db.get().testimonials = arr.slice(0, 12).map(t => ({
+    name: str(t.name, 80), text: str(t.text, 500), rating: Math.min(5, Math.max(1, parseInt(t.rating, 10) || 5)), date: str(t.date, 20)
+  })).filter(t => t.name && t.text);
+  db.save(); res.json(db.get().testimonials);
 });
 
 // ---------- produtos ----------
@@ -122,9 +140,12 @@ router.put('/settings', (req, res) => {
   const wa = str(b.whatsapp, 20).replace(/\D/g, '');
   if (wa.length < 12) return bad(res, 'WhatsApp inválido. Use o formato 55 + DDD + número.');
   if (b.instagram && !/^https:\/\//.test(b.instagram)) return bad(res, 'O link do Instagram deve começar com https://');
+  if (b.analyticsId && !/^G-[A-Z0-9-]+$/i.test(String(b.analyticsId))) return bad(res, 'ID do Google Analytics inválido. Use o formato G-XXXXXXXXXX.');
+  if (b.mapsUrl && !/^https:\/\//.test(String(b.mapsUrl))) return bad(res, 'O link do mapa deve começar com https://');
   Object.assign(s, { whatsapp: wa, instagram: str(b.instagram, 300), name: str(b.name, 60) || s.name,
     promoText: str(b.promoText, 160), hours: str(b.hours, 160), contact: str(b.contact, 300),
-    delivery: str(b.delivery, 3000), privacy: str(b.privacy, 5000) });
+    responseTime: str(b.responseTime, 180), address: str(b.address, 300), mapsUrl: str(b.mapsUrl, 500),
+    analyticsId: str(b.analyticsId, 30), delivery: str(b.delivery, 3000), privacy: str(b.privacy, 5000), terms: str(b.terms, 5000) });
   if (typeof b.logo === 'string' && b.logo && b.logo !== s.logo) {
     if (s.logo.startsWith('/uploads/')) dropFile(s.logo);
     s.logo = b.logo;
