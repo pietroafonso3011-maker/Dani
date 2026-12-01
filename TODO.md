@@ -20,7 +20,7 @@
 - [x] Gerar fotos de catálogo distintas: três looks adultos e dois infantis, com roupa cotidiana apropriada, sem marcas ou textos inventados.
 - [x] Incluir tamanhos por produto e fazê-los funcionar na estrutura atual de filtros, detalhe e carrinho.
 - [x] Identificar claramente produtos, imagens, valores e disponibilidade fictícios como material de demonstração.
-- [x] Salvar em branch de demonstração `demo/dani-vitrine-20261201` e obter uma prévia Vercel `READY`, sem alterar `main`/produção. A prévia continua protegida por SSO; não foi criado link de bypass nem alterada a proteção.
+- [x] Salvar em branch de demonstração `demo/dani-vitrine-20261201` e obter uma prévia Vercel `READY`, sem alterar `main`/produção. A proteção SSO permanente do projeto não foi alterada; foi criado um link temporário de compartilhamento para apresentação (válido por até 23 horas).
 - [ ] Integrar as animações 3D criadas pelo usuário sem substituir os arquivos originais. Não foram encontrados modelos `.glb`/`.gltf` ou similares no repositório nem nas pastas compartilhadas; aguarda-se o envio dos arquivos ou de uma URL acessível.
 
 ## Validação realizada
