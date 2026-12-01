@@ -43,4 +43,5 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, '0.0.0.0', () => console.log(`Use Modas rodando na porta ${PORT}`));
+if (require.main === module) app.listen(PORT, '0.0.0.0', () => console.log(`Use Modas rodando na porta ${PORT}`));
+module.exports = app;

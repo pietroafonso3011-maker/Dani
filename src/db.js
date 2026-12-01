@@ -2,8 +2,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const DATA = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
-const UPLOADS = process.env.UPLOAD_DIR || path.join(__dirname, '..', 'uploads');
+const VERCEL_TMP = process.env.VERCEL ? '/tmp/use-modas' : null;
+const DATA = process.env.DATA_DIR || (VERCEL_TMP ? path.join(VERCEL_TMP, 'data') : path.join(__dirname, '..', 'data'));
+const UPLOADS = process.env.UPLOAD_DIR || (VERCEL_TMP ? path.join(VERCEL_TMP, 'uploads') : path.join(__dirname, '..', 'uploads'));
 const FILE = path.join(DATA, 'db.json');
 
 const defaults = () => ({
