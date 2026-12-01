@@ -79,7 +79,7 @@ function render() {
   const s = D.s, cnt = cart.reduce((a, c) => a + c.qty, 0);
   const sizes = [...new Set(D.p.flatMap(p => p.sizes || []))];
   document.title = s.name + ' — Catálogo de moda feminina';
-  $('#app').innerHTML = `<header><div></div><a class="brand" href="/" data-a="home" aria-label="${E(s.name)}"><img class="logo" src="${E(s.logo)}" alt=""><span>${E(s.name)}</span></a>
+  $('#app').innerHTML = `<header><div></div><a href="/" data-a="home" aria-label="${E(s.name)}"><img class="logo" src="${E(s.logo)}" alt="${E(s.name)}"></a>
 <div class="r"><button class="ib" data-a="fo" aria-label="Favoritos" aria-pressed="${S.fo}">${S.fo ? '♥' : '♡'}</button><button class="ib" data-a="cart" aria-label="Carrinho com ${cnt} itens">🛍<span class="bd">${cnt}</span></button></div></header>
 ${s.promoText ? `<div style="background:var(--tx);color:var(--bg);text-align:center;padding:8px;font-size:13px">${E(s.promoText)}</div>` : ''}
 ${hero()}
@@ -88,13 +88,13 @@ ${hero()}
 <select id="so" aria-label="Ordenar"><option value="rel">Ordenar</option><option value="min">Menor preço</option><option value="max">Maior preço</option><option value="new">Novidades</option></select></div>
 <div class="fl"><label><input type="checkbox" id="av" ${S.onlyAv ? 'checked' : ''}> Só disponíveis</label>${sizes.length ? `<label>Tamanho <select id="sz" style="padding:8px"><option value="">Todos</option>${sizes.map(z => `<option ${S.size === z ? 'selected' : ''}>${E(z)}</option>`).join('')}</select></label>` : ''}</div>
 <div id="g">${body()}</div></main>
-<footer><div class="wrap"><div><div class="brand footer-brand"><img class="logo" style="width:64px;height:64px" src="${E(s.logo)}" alt=""><span>${E(s.name)}</span></div><p style="max-width:28em">Catálogo digital de moda feminina. Escolha suas peças e finalize pelo WhatsApp.</p>${s.hours ? `<p>Atendimento: ${E(s.hours)}</p>` : ''}${s.contact ? `<p>${E(s.contact)}</p>` : ''}</div>
+<footer><div class="wrap"><div><img class="logo" style="width:84px;height:84px" src="${E(s.logo)}" alt=""><p style="max-width:28em">Catálogo digital de moda feminina. Escolha suas peças e finalize pelo WhatsApp.</p>${s.hours ? `<p>Atendimento: ${E(s.hours)}</p>` : ''}${s.contact ? `<p>${E(s.contact)}</p>` : ''}</div>
 <div><h3>Navegar</h3><a href="#cat">Categorias</a><button data-a="cat" data-c="Novidades">Novidades</button><button data-a="cat" data-c="Sale">Sale</button></div>
 <div><h3>Contato</h3>${s.instagram ? `<a href="${E(s.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ''}<a href="${wa('Olá!')}" target="_blank" rel="noopener">WhatsApp</a></div>
 <div><h3>Informações</h3>${s.delivery ? '<button data-a="info" data-i="delivery">Entregas e trocas</button>' : ''}${s.privacy ? '<button data-a="info" data-i="privacy">Política de privacidade</button>' : ''}</div></div></footer>
 <a class="wa" href="${wa('Olá! Vim pelo catálogo da ' + s.name + '.')}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">✆</a>
 ${S.m ? prod() : ''}${S.cart ? cartV() : ''}${S.info ? `<div class="ov c" data-a="x"><div class="pn"><h2>${S.info === 'delivery' ? 'Entregas e trocas' : 'Política de privacidade'}</h2><p style="white-space:pre-wrap">${E(D.s[S.info])}</p><button class="btn o" data-a="x">Fechar</button></div></div>` : ''}`;
-  $('#so').value = S.sort; go(hi); autoplay();
+  $('#so').value = S.sort; go(hi); autoplay(); setupMotion();
 }
 
 function prod() {
@@ -128,29 +128,44 @@ async function fin() {
   try { await load() } catch (e) { return toast('Sem conexão. Tente novamente.') }   // preços e estoque sempre atualizados
   const before = cart.length; cart = ld('um_cart', []).filter(c => P(c.id) && P(c.id).inStock);
   if (cart.length !== before) { sv('um_cart', cart); render(); return toast('Alguma peça ficou indisponível e foi removida do carrinho. Confira o total.') }
-  const L = []; let n = 0, t = totals();
+  const L = []; let n = 0;
   for (const c of cart) {
     const p = P(c.id);
     if ((p.sizes || []).length && (!c.size || (p.soldOut || []).includes(c.size))) return toast(`Escolha um tamanho disponível para ${p.name}.`);
     if ((p.colors || []).length && !c.color) return toast(`Escolha a cor de ${p.name}.`);
     if (c.qty > maxq(p)) return toast(`Só há ${p.stock} de ${p.name} em estoque.`);
-    const unit = pr(p), lineTotal = unit * c.qty, category = catName(p.categoryId);
-    const details = [
-      `Produto: ${p.name}`,
-      category ? `Categoria: ${category}` : '',
-      c.size ? `Tamanho: ${c.size}` : '',
-      c.color ? `Cor: ${c.color}` : '',
-      `Quantidade: ${c.qty}`,
-      `Valor unitário: ${M(unit)}${sale(p) ? ` (preço normal: ${M(p.price)})` : ''}`,
-      `Total do item: ${M(lineTotal)}`
-    ].filter(Boolean);
-    n++; L.push(`${n}. ${details.join('\n   ')}`);
+    n++; L.push(`${n}. Produto: ${p.name}${c.size ? `\n   Tamanho: ${c.size}` : ''}${c.color ? `\n   Cor: ${c.color}` : ''}\n   Quantidade: ${c.qty}\n   Valor: ${M(pr(p))}${c.qty > 1 ? ' cada' : ''}`);
   }
-  const ex = [['Nome', dados.n], ['Cidade', dados.c], ['Bairro', dados.b], ['Preferência', dados.d]].filter(x => x[1]).map(x => `${x[0]}: ${x[1]}`).join('\n');
-  const discount = t.dis > 0 ? `Desconto: -${M(t.dis)}\n` : '';
-  const msg = `Olá! Fiz um pedido pelo catálogo digital da ${D.s.name} e gostaria de finalizar minha compra! 🛍️\n\n*MEU PEDIDO*\n\n${L.join('\n\n')}\n\n━━━━━━━━━━━━━━━━\n\n*RESUMO DO PEDIDO*\nSubtotal: ${M(t.sub)}\n${discount}Frete: a combinar\n\n*TOTAL DOS PRODUTOS (sem frete): ${M(t.tot)}*\nO frete será combinado com a loja.\n${ex ? `\n*MEUS DADOS*:\n${ex}\n` : ''}\nGostaria de confirmar a disponibilidade dos produtos e combinar a entrega e a forma de pagamento.\n\nAguardo atendimento! ❤️`;
+  const t = totals(), ex = [['Nome', dados.n], ['Cidade', dados.c], ['Bairro', dados.b], ['Preferência', dados.d]].filter(x => x[1]).map(x => `${x[0]}: ${x[1]}`).join('\n');
+  const msg = `Olá! Fiz um pedido pelo catálogo digital da ${D.s.name} e gostaria de finalizar minha compra! 🛍️\n\nMEU PEDIDO:\n\n${L.join('\n\n')}\n\n━━━━━━━━━━━━━━━━\n\nRESUMO DO PEDIDO\n\nSubtotal: ${M(t.sub)}\nDesconto: ${M(t.dis)}\nFrete: A combinar\n\nTOTAL DOS PRODUTOS: ${M(t.tot)}\n${ex ? `\nMEUS DADOS:\n${ex}\n` : ''}\nGostaria de confirmar a disponibilidade dos produtos e combinar a entrega e a forma de pagamento.\n\nAguardo atendimento! ❤️`;
   location.href = wa(msg);
 }
+
+
+// Animações progressivas e inclinação 3D discreta nos cartões (sem bibliotecas externas).
+let motionObserver;
+function setupMotion() {
+  if (motionObserver) motionObserver.disconnect();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nodes = document.querySelectorAll('.card, .sec, .em');
+  if (!reduce && 'IntersectionObserver' in window) {
+    motionObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('is-visible'); motionObserver.unobserve(entry.target); }
+    }), { threshold: .12, rootMargin: '0px 0px -35px 0px' });
+    nodes.forEach(node => { node.classList.add('reveal'); motionObserver.observe(node); });
+  } else nodes.forEach(node => node.classList.add('is-visible'));
+}
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const card = e.target.closest('.card');
+  if (!card) return;
+  const r = card.getBoundingClientRect(), x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5;
+  card.style.transform = `perspective(900px) rotateX(${(-y*4).toFixed(2)}deg) rotateY(${(x*5).toFixed(2)}deg) translateY(-3px)`;
+});
+document.addEventListener('pointerout', e => {
+  const card = e.target.closest('.card');
+  if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
+});
 
 const saveCart = () => sv('um_cart', cart);
 const X = {

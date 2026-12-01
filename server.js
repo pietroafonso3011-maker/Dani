@@ -35,4 +35,4 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Loja rodando em http://localhost:${PORT}  (painel: /admin/)`));
+app.listen(PORT, () => console.log(`Use Modas rodando em http://localhost:${PORT}  (painel: /admin/)`));

@@ -20,7 +20,7 @@ const inStock = p => p.available !== false && (p.stock == null || p.stock > 0);
 
 function render() {
   const tabs = [['r', 'Resumo'], ['p', 'Produtos'], ['c', 'Categorias'], ['b', 'Banners'], ['l', 'Loja'], ['a', 'Conta']];
-  $('#app').innerHTML = `<div class="top"><div style="display:flex;gap:10px;align-items:center"><img src="${E(D.settings.logo)}" alt=""><b>Loja · Painel</b></div><div class="acts"><a class="btn o s" href="/" target="_blank" style="text-decoration:none;display:grid;place-items:center">Ver loja</a><button class="btn o s" data-a="out">Sair</button></div></div>
+  $('#app').innerHTML = `<div class="top"><div style="display:flex;gap:10px;align-items:center"><img src="${E(D.settings.logo)}" alt=""><b>Painel</b></div><div class="acts"><a class="btn o s" href="/" target="_blank" style="text-decoration:none;display:grid;place-items:center">Ver loja</a><button class="btn o s" data-a="out">Sair</button></div></div>
 <div class="tabs">${tabs.map(t => `<button data-a="tab" data-t="${t[0]}" aria-pressed="${S.tab === t[0]}">${t[1]}</button>`).join('')}</div><main>${S.tab === 'r' ? resumo() : S.tab === 'p' ? (S.ed ? pform() : plist()) : S.tab === 'c' ? cats() : S.tab === 'b' ? banners() : S.tab === 'l' ? loja() : conta()}</main>`;
 }
 function resumo() {
@@ -34,10 +34,9 @@ ${D.products.map(p => `<div class="row"><div class="i">${p.images[0] ? `<img src
 }
 function pform() {
   const p = S.ed, ck = (id, l, v) => `<label class="chk"><input type="checkbox" id="${id}" ${v ? 'checked' : ''}> ${l}</label>`;
-  const categoryName = D.categories.find(c => c.id === p.categoryId)?.name || '';
   return `<h2 style="font-size:30px;margin:8px 0">${p.id ? 'Editar produto' : 'Novo produto'}</h2><div class="f">
 <div><label for="pn">Nome</label><input id="pn" value="${E(p.name)}"></div><div><label for="pd">Descrição</label><textarea id="pd" rows="4">${E(p.description)}</textarea></div>
-<div><label for="pc">Categoria</label><input id="pc" list="category-options" value="${E(categoryName)}" placeholder="Digite a categoria que quiser" maxlength="40"><datalist id="category-options">${D.categories.map(c => `<option value="${E(c.name)}">`).join('')}</datalist><small>Digite um nome próprio ou escolha uma sugestão. Uma categoria nova será criada ao salvar.</small></div>
+<div><label for="pc">Categoria</label><select id="pc"><option value="">Escolha…</option>${D.categories.map(c => `<option value="${c.id}" ${p.categoryId === c.id ? 'selected' : ''}>${E(c.name)}</option>`).join('')}</select></div>
 <div class="g2"><div><label for="pp">Preço (R$)</label><input id="pp" inputmode="decimal" value="${p.price || ''}"></div><div><label for="po">Preço promocional</label><input id="po" inputmode="decimal" value="${p.promoPrice || ''}"></div></div>
 <div><label for="ps">Tamanhos (separe por vírgula: P, M, G ou Tamanho único)</label><input id="ps" value="${E((p.sizes || []).join(', '))}"></div>
 <div><label for="px">Tamanhos indisponíveis</label><input id="px" value="${E((p.soldOut || []).join(', '))}"></div>
@@ -61,7 +60,7 @@ ${x.image ? `<div class="th"><div><img src="${E(x.image)}" alt="" style="width:1
 }
 function loja() {
   const s = D.settings, f = (k, l, t) => `<div><label for="s_${k}">${l}</label>${t ? `<textarea id="s_${k}" rows="3" data-s="${k}">${E(s[k])}</textarea>` : `<input id="s_${k}" data-s="${k}" value="${E(s[k])}">`}</div>`;
-  return `<h2 style="font-size:30px;margin:8px 0">Loja</h2><div class="f">${f('name', 'Nome da loja')}${f('whatsapp', 'WhatsApp (DDD + número; código 55 automático)')}${f('instagram', 'Link do Instagram')}${f('promoText', 'Faixa promocional (topo do site)')}${f('hours', 'Horário de atendimento')}${f('contact', 'Informações de contato')}${f('delivery', 'Entregas e trocas', 1)}${f('privacy', 'Política de privacidade', 1)}
+  return `<h2 style="font-size:30px;margin:8px 0">Loja</h2><div class="f">${f('name', 'Nome da loja')}${f('whatsapp', 'WhatsApp (55 + DDD + número, só dígitos)')}${f('instagram', 'Link do Instagram')}${f('promoText', 'Faixa promocional (topo do site)')}${f('hours', 'Horário de atendimento')}${f('contact', 'Informações de contato')}${f('delivery', 'Entregas e trocas', 1)}${f('privacy', 'Política de privacidade', 1)}
 <div><label for="lg">Trocar logo</label><input id="lg" type="file" accept="image/*" data-up="logo"></div><button class="btn" data-a="ss">Salvar loja</button></div>`;
 }
 function conta() {
@@ -70,12 +69,12 @@ function conta() {
 
 const val = id => $(id).value.trim();
 function readP() {
-  const p = S.ed; Object.assign(p, { name: val('#pn'), description: val('#pd'), categoryName: val('#pc'), price: val('#pp'), promoPrice: val('#po'), sizes: val('#ps'), soldOut: val('#px'), colors: val('#pk'), stock: val('#pt'), available: $('#pa').checked, isNew: $('#pw').checked, bestSeller: $('#pb').checked, featured: $('#pf').checked }); return p;
+  const p = S.ed; Object.assign(p, { name: val('#pn'), description: val('#pd'), categoryId: val('#pc'), price: val('#pp'), promoPrice: val('#po'), sizes: val('#ps'), soldOut: val('#px'), colors: val('#pk'), stock: val('#pt'), available: $('#pa').checked, isNew: $('#pw').checked, bestSeller: $('#pb').checked, featured: $('#pf').checked }); return p;
 }
 const A = {
   tab(el) { S.tab = el.dataset.t; S.ed = null; S.bn = null; render() },
   out: () => run(async () => { await api('/logout', 'POST'); location.replace('/admin/login.html') }),
-  np() { S.ed = { name: '', description: '', categoryId: '', categoryName: '', price: '', promoPrice: '', sizes: [], soldOut: [], colors: [], stock: '', available: true, images: [] }; render() },
+  np() { S.ed = { name: '', description: '', categoryId: D.categories[0]?.id || '', price: '', promoPrice: '', sizes: [], soldOut: [], colors: [], stock: '', available: true, images: [] }; render() },
   ep(el) { S.ed = JSON.parse(JSON.stringify(D.products.find(p => p.id === el.dataset.id))); render() },
   cp() { S.ed = null; render() }, ri(el) { readP(); S.ed.images.splice(+el.dataset.i, 1); render() },
   sp: () => run(async () => { const p = readP(); await api(p.id ? '/products/' + p.id : '/products', p.id ? 'PUT' : 'POST', p); S.ed = null; await refresh(); toast('Produto salvo. Já está na loja.') }),

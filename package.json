@@ -1,7 +1,7 @@
 {
-  "name": "loja-catalogo",
+  "name": "use-modas-catalogo",
   "version": "1.0.0",
-  "description": "Catálogo digital Loja com pedidos via WhatsApp e painel administrativo",
+  "description": "Catálogo digital Use Modas com pedidos via WhatsApp e painel administrativo",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=18" },

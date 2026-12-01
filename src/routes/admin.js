@@ -54,24 +54,15 @@ router.get('/data', (req, res) => {
 function readProduct(b) {
   const d = db.get();
   const price = money(b.price), promo = b.promoPrice === '' || b.promoPrice == null ? 0 : money(b.promoPrice);
-  const requestedCategory = str(b.categoryName, 40);
-  let category = requestedCategory
-    ? d.categories.find(c => c.name.toLowerCase() === requestedCategory.toLowerCase())
-    : d.categories.find(c => c.id === b.categoryId);
-  const categoryName = requestedCategory || (category && category.name) || '';
   if (!str(b.name)) return { error: 'Informe o nome do produto.' };
   if (!(price > 0)) return { error: 'Informe um preço válido.' };
   if (Number.isNaN(promo) || (promo && promo >= price)) return { error: 'O preço promocional deve ser menor que o preço.' };
-  if (!categoryName) return { error: 'Digite ou escolha uma categoria.' };
-  if (!category) {
-    category = { id: 'c' + crypto.randomBytes(4).toString('hex'), name: categoryName };
-    d.categories.push(category);
-  }
+  if (!d.categories.some(c => c.id === b.categoryId)) return { error: 'Escolha uma categoria.' };
   const stock = b.stock === '' || b.stock == null ? null : Math.max(0, parseInt(b.stock, 10) || 0);
   const images = (Array.isArray(b.images) ? b.images : []).filter(u => typeof u === 'string' && u.startsWith('/uploads/')).slice(0, 10);
   return { value: {
     name: str(b.name, 120), description: str(b.description, 2000), price, promoPrice: promo,
-    categoryId: category.id, images, sizes: list(b.sizes), soldOut: list(b.soldOut), colors: list(b.colors),
+    categoryId: b.categoryId, images, sizes: list(b.sizes), soldOut: list(b.soldOut), colors: list(b.colors),
     stock, available: b.available !== false, isNew: !!b.isNew, bestSeller: !!b.bestSeller, featured: !!b.featured
   } };
 }
@@ -128,9 +119,8 @@ router.put('/banners', (req, res) => {
 });
 router.put('/settings', (req, res) => {
   const s = db.get().settings, b = req.body;
-  let wa = str(b.whatsapp, 20).replace(/\D/g, '');
-  if (wa.length === 10 || wa.length === 11) wa = '55' + wa;
-  if (wa.length < 12) return bad(res, 'WhatsApp inválido. Informe o DDD e o número.');
+  const wa = str(b.whatsapp, 20).replace(/\D/g, '');
+  if (wa.length < 12) return bad(res, 'WhatsApp inválido. Use o formato 55 + DDD + número.');
   if (b.instagram && !/^https:\/\//.test(b.instagram)) return bad(res, 'O link do Instagram deve começar com https://');
   Object.assign(s, { whatsapp: wa, instagram: str(b.instagram, 300), name: str(b.name, 60) || s.name,
     promoText: str(b.promoText, 160), hours: str(b.hours, 160), contact: str(b.contact, 300),
