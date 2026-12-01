@@ -15,19 +15,23 @@
 ## Critérios desta solicitação
 
 - [x] Usar o repositório GitHub Dani existente e preservar a arquitetura atual da loja.
-- [x] “Criar no site vários produtos usando fotos de IA, não IAs, mas pessoas adultas, fotos de crianças usando roupas, criar tamanhos, como se fossem produtos normais.” Foram cadastradas cinco peças ilustrativas na estrutura existente.
+- [x] “Criar no site vários produtos usando fotos de IA, não IAs, mas pessoas adultas, fotos de crianças usando roupas, criar tamanhos, como se fossem produtos normais.” A primeira versão tinha cinco peças ilustrativas; esta solicitação amplia o catálogo.
 - [x] Usar a vitrine como exemplo para apresentar ao cliente como ficaria o site. A marca Dani Modas foi alinhada ao logotipo já existente.
 - [x] Gerar fotos de catálogo distintas: três looks adultos e dois infantis, com roupa cotidiana apropriada, sem marcas ou textos inventados.
-- [x] Incluir tamanhos por produto e fazê-los funcionar na estrutura atual de filtros, detalhe e carrinho.
+- [x] “crie mais produtos ( no Minimo 10 de adulto e 10 de criança cores diferentes e etc, faz umas animação 3D (prioriza a animação)” — catálogo padrão com 10 produtos adultos e 10 infantis, peças e cores variadas, descrições e roupas infantis cotidianas e apropriadas.
+- [x] Incluir tamanhos e cores em todos os produtos novos e manter seleção compatível com filtros, detalhe, carrinho e finalização pelo WhatsApp.
+- [x] Instalar cinco novas fotos adultas em WebP e preservar as cinco fotos originais; todos os produtos têm uma imagem válida de demonstração.
+- [ ] Concluir uma foto única para cada produto: faltam duas fotos adultas e oito infantis. Algumas entradas reutilizam temporariamente imagens existentes porque a cota diária gratuita foi atingida; a renovação está indicada para 2026-12-01 21:00 UTC-03:00.
 - [x] Identificar claramente produtos, imagens, valores e disponibilidade fictícios como material de demonstração.
+- [x] Criar uma animação 3D de passarela em destaque na vitrine usando os produtos, com rotação visível, pausa/retomada acessível, layout responsivo e respeito a `prefers-reduced-motion`.
 - [x] Salvar em branch de demonstração `demo/dani-vitrine-20261201` e obter uma prévia Vercel `READY`, sem alterar `main`/produção. A proteção SSO permanente do projeto não foi alterada; foi criado um link temporário de compartilhamento para apresentação (válido por até 23 horas).
-- [ ] Integrar as animações 3D criadas pelo usuário sem substituir os arquivos originais. Não foram encontrados modelos `.glb`/`.gltf` ou similares no repositório nem nas pastas compartilhadas; aguarda-se o envio dos arquivos ou de uma URL acessível.
+- [ ] Integrar arquivos de animação 3D próprios fornecidos pelo usuário (`.glb`/`.gltf` ou equivalentes) sem substituir os originais. Não foram encontrados arquivos próprios no repositório ou nas pastas compartilhadas; essa integração continua aguardando o envio dos arquivos ou de uma URL acessível.
 
 ## Validação realizada
 
 - [x] `node --check` para servidor, API, painel e JavaScript da vitrine.
 - [x] `git diff --check` sem erros.
-- [x] Teste HTTP local: página inicial 200, API da loja com a faixa de demonstração e categoria Infantil, cinco produtos com tamanhos adultos e infantis e cinco imagens WebP acessíveis.
+- [x] Teste HTTP local com banco temporário isolado: página inicial 200; API com 20 produtos (10 adultos e 10 infantis), tamanhos/cores/imagens em todos e 10 caminhos de imagem distintos retornando HTTP 200; `node --check` e `git diff --check` sem erros.
 
 ## Dados reais pendentes
 

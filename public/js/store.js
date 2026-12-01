@@ -7,7 +7,7 @@ const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } c
 const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
 
 let D = { s: {}, cats: [], banners: [], testimonials: [], p: [] }, cart = ld('um_cart', []), fav = ld('um_fav', []);
-const S = { cat: 'Todos', q: '', sort: 'rel', fo: false, onlyAv: false, size: '', m: null, sel: {}, qty: 1, img: 0, zm: false, cart: false, info: null };
+const S = { cat: 'Todos', q: '', sort: 'rel', fo: false, onlyAv: false, size: '', m: null, sel: {}, qty: 1, img: 0, zm: false, cart: false, info: null, motion3d: false };
 const P = id => D.p.find(x => x.id === id);
 const pr = p => p.promoPrice && p.promoPrice < p.price ? p.promoPrice : p.price;
 const sale = p => pr(p) < p.price;
@@ -79,6 +79,19 @@ function hero() {
     `<div class="sl ${i ? '' : 'on'} ${x.image ? 'im' : ''}" ${x.image ? `style="background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url('${E(x.image)}')"` : ''}><div class="in"><h1>${E(x.title)}</h1>${x.text ? `<p>${E(x.text)}</p>` : ''}<a class="btn" href="#cat">Explorar coleção</a></div></div>`).join('')}
 ${b.length > 1 ? `<div class="dots">${b.map((_, i) => `<button data-a="dot" data-i="${i}" class="${i ? '' : 'on'}" aria-label="Banner ${i + 1}"></button>`).join('')}</div>` : ''}</section>`;
 }
+
+function runway() {
+  const adults = D.p.filter(p => p.categoryId !== 'c9');
+  const kids = D.p.filter(p => p.categoryId === 'c9');
+  const picks = [adults[0], kids[0], adults[3] || adults[1], kids[3] || kids[1], adults[6] || adults[2]].filter(Boolean);
+  if (!picks.length) return '';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cards = picks.map((p, i) => {
+    const angle = i * 360 / picks.length;
+    return `<button class="runway-card" data-a="open" data-id="${E(p.id)}" aria-label="Abrir ${E(p.name)}" style="--angle:${angle}deg;--reverse:${-angle}deg;--delay:${i * -.65}s"><span class="runway-photo">${img(p)}</span><span class="runway-info"><strong>${E(p.name)}</strong><small>${E((p.colors || []).slice(0, 2).join(' · '))}</small></span></button>`;
+  }).join('');
+  return `<section class="runway${S.motion3d ? ' is-paused' : ''}" aria-label="Passarela 3D da coleção"><div class="runway-copy"><p class="eyebrow">Vitrine em movimento</p><h2>Uma volta pela coleção</h2><p>Looks adultos e infantis em uma passarela 3D. Toque em uma peça para ver tamanhos e detalhes.</p><button class="btn o runway-toggle" data-a="toggle3d" aria-pressed="${S.motion3d}" ${reduced ? 'disabled' : ''}>${reduced ? 'Movimento reduzido' : S.motion3d ? 'Retomar animação' : 'Pausar animação'}</button></div><div class="runway-stage"><div class="runway-ring" aria-hidden="true"></div><div class="runway-track">${cards}</div><span class="runway-orbit-note">TOQUE NUM LOOK PARA VER DETALHES</span></div></section>`;
+}
 let hi = 0, ht;
 function go(i) {
   const sl = document.querySelectorAll('.sl'); if (!sl.length) return;
@@ -98,7 +111,7 @@ function render() {
   $('#app').innerHTML = `<header><div></div><a href="/" data-a="home" aria-label="${E(s.name)}"><img class="logo" src="${E(s.logo)}" alt="${E(s.name)}"></a>
 <div class="r"><button class="ib" data-a="fo" aria-label="Favoritos" aria-pressed="${S.fo}">${S.fo ? '♥' : '♡'}</button><button class="ib" data-a="cart" aria-label="Carrinho com ${cnt} itens">🛍<span class="bd">${cnt}</span></button></div></header>
 ${s.promoText ? `<div style="background:var(--tx);color:var(--bg);text-align:center;padding:8px;font-size:13px">${E(s.promoText)}</div>` : ''}
-${hero()}
+${hero()}${runway()}
 <div class="breadcrumbs wrap" aria-label="Breadcrumbs"><a href="/">Início</a><span aria-hidden="true">/</span><span>Catálogo</span></div>
 <nav class="chips" id="cat" aria-label="Categorias">${['Todos', 'Novidades', ...D.cats.map(c => c.name), 'Sale'].map(c => `<button class="chip" data-a="cat" data-c="${E(c)}" aria-pressed="${S.cat === c}">${E(c)}</button>`).join('')}</nav>
 <main class="wrap" id="conteudo"><div class="bar"><input id="q" type="search" placeholder="Buscar por nome, cor ou categoria" value="${E(S.q)}" aria-label="Buscar" style="flex:1;padding:11px 12px;border:1px solid var(--ln);border-radius:2px;background:var(--sf)">
@@ -190,7 +203,7 @@ const X = {
   fo() { S.fo = !S.fo; render() }, cart() { S.cart = true; render() },
   x(el, e) { if (el.classList.contains('ov') && e.target !== el) return; S.m = null; S.cart = false; S.info = null; S.zm = false; render() },
   cat(el) { S.cat = el.dataset.c; S.info = null; render(); $('#cat').scrollIntoView() }, info(el) { S.info = el.dataset.i; render() },
-  dot(el) { go(+el.dataset.i); autoplay() },
+  dot(el) { go(+el.dataset.i); autoplay() }, toggle3d() { S.motion3d = !S.motion3d; render() },
   open(el) { S.m = el.dataset.id; S.sel = {}; S.qty = 1; S.img = 0; S.zm = false; render() },
   fav(el) { const i = el.dataset.id; fav = fav.includes(i) ? fav.filter(x => x !== i) : [...fav, i]; sv('um_fav', fav); render() },
   im(el) { S.img = +el.dataset.i; render() }, zm() { S.zm = !S.zm; render() },

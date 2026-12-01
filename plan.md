@@ -1,20 +1,20 @@
-# Dani Modas — vitrine de demonstração com catálogo adulto e infantil
+# Dani Modas — catálogo ampliado e passarela 3D
 
 ## Objetivo e implementação
 
-Evoluir o site existente do repositório `pietroafonso3011-maker/Dani` para uma vitrine apresentável a clientes, com vários produtos ilustrativos fotografados por IA, modelos adultos e infantis em roupas apropriadas, tamanhos por produto e funcionamento integrado ao catálogo, aos filtros, aos detalhes e ao carrinho já existentes. Manter a marca e o fluxo atuais de atendimento via WhatsApp; identificar com clareza que imagens, produtos, preços e estoque são de demonstração. As animações 3D criadas pelo usuário serão integradas quando os respectivos arquivos estiverem disponíveis: não há modelos 3D no checkout nem na pasta de arquivos compartilhados.
+Ampliar a vitrine de demonstração existente para ter no mínimo 10 produtos adultos e 10 infantis, com roupas, cores, descrições, tamanhos e fotos ilustrativas. Manter a loja apresentável ao cliente, identificar produtos, imagens, preços e estoque como ilustrativos e preservar os fluxos atuais de catálogo, filtros, detalhes, carrinho e WhatsApp. O destaque visual novo será uma passarela rotativa em CSS 3D usando fotos dos produtos; não depende de arquivo GLB nem troca os modelos originais do usuário. A entrega atual instala cinco novas fotos adultas e reaproveita temporariamente as cinco fotos originais em algumas entradas; dez fotos únicas adicionais (duas adultas e oito infantis) aguardam a renovação da cota diária em 2026-12-01 21:00 UTC-03:00.
 
-A aplicação existente usa Node/Express e API serverless no Vercel, com banco JSON e frontend em JavaScript/CSS sem framework. Reutilizar `src/db.js`, `src/routes/public.js`, `src/routes/admin.js`, `public/js/store.js` e o CSS atual; não introduzir banco, loja de pagamentos ou stack substituta. Os produtos de demonstração devem fazer parte dos dados padrão do projeto para continuarem visíveis em inicializações limpas. No Vercel, `data/` e `uploads/` são redirecionados para `/tmp`, logo alterações administrativas e uploads não são persistentes após reciclagem da função; documentar a limitação em vez de prometer persistência.
+A aplicação usa Node/Express, API serverless no Vercel, banco JSON e frontend em JavaScript/CSS sem framework. Reutilizar `src/db.js`, `src/routes/public.js`, `src/routes/admin.js`, `public/js/store.js` e os estilos atuais; não introduzir banco, checkout/pagamento, framework ou dependência 3D externa. Os produtos de demonstração ficam nos dados padrão para continuarem visíveis em inicializações limpas. No Vercel, `data/` e `uploads/` são redirecionados para `/tmp`; documentar que alterações administrativas e uploads não são persistentes após reciclagem da função.
 
 ## Estrutura principal
 
-- `src/db.js`: definições padrão da loja, categorias e produtos de demonstração.
-- `src/routes/public.js`: API pública consumida pela vitrine.
-- `src/routes/admin.js`: painel de produtos e validação das URLs de imagens locais.
-- `public/index.html`: título, metadados e dados estruturados da marca.
-- `public/js/store.js`: catálogo, categorias, busca, filtros, modal de produto, carrinho e WhatsApp.
-- `public/css/store.css` e `public/css/seo-conversion.css`: sistema visual, responsividade e movimento.
-- `public/img/`: logo existente e cinco fotos geradas para os cartões do catálogo.
+- `src/db.js`: categorias e, ao menos, 20 produtos ilustrativos (10 adultos e 10 infantis) como dados padrão.
+- `src/routes/public.js`: API pública consumida pela vitrine, retornando produtos, cores e tamanhos.
+- `src/routes/admin.js`: painel de produtos e validação das imagens locais `/img/` e `/uploads/`.
+- `public/index.html`: metadados atuais da marca Dani Modas.
+- `public/js/store.js`: catálogo, busca, filtros, tamanhos, detalhes, carrinho, WhatsApp e marcação acessível da passarela 3D.
+- `public/css/store.css`: visual atual e animação principal da passarela em CSS 3D, responsiva, com pausa/retomada e respeito a `prefers-reduced-motion`.
+- `public/img/`: logo, cinco novas fotos adultas WebP e cinco fotos originais; dez fotos únicas adicionais continuam pendentes para que cada produto tenha uma imagem exclusiva.
 - `api/index.js`, `server.js`, `vercel.json`: runtime Vercel existente; preservar estrutura.
 
 ## Direção visual
@@ -24,10 +24,10 @@ A aplicação existente usa Node/Express e API serverless no Vercel, com banco J
 - **Design movement:** catálogo editorial de boutique brasileira, com fotografia de moda natural e apresentação limpa de ecommerce.
 - **Princípios centrais:** confiança e clareza sobre o conteúdo demonstrativo; roupas e opções de tamanho como foco; leitura confortável em celular; continuidade com a identidade e os fluxos do site existente.
 - **Filosofia de cor:** creme e areia deixam as fotografias respirarem, carvão garante contraste e o dourado/caramelo assina a marca sem competir com as roupas.
-- **Paradigma de layout:** abertura editorial em largura ampla, faixa demonstrativa discreta, navegação de categorias rolável, catálogo responsivo em duas colunas no celular e quatro no desktop, detalhes e carrinho em painéis sobrepostos.
-- **Elementos de assinatura:** marca circular, filetes dourados e profundidade inclinada sutil nos cartões.
-- **Interação:** priorizar ações familiares de compra (favoritar, pesquisar, escolher tamanho, ver detalhe e adicionar ao carrinho); nenhuma ação deve sugerir que os dados fictícios são inventário real.
-- **Animação:** preservar revelações ao rolar, transições e inclinação 3D suave existentes; respeitar `prefers-reduced-motion`. Não acrescentar um visualizador de modelos 3D antes de receber os arquivos do usuário.
+- **Paradigma de layout:** abertura editorial ampla, faixa demonstrativa discreta, passarela 3D como primeira seção de destaque abaixo do banner, navegação rolável e catálogo responsivo em duas colunas no celular e quatro no desktop.
+- **Elementos de assinatura:** marca circular, filetes dourados e cartões de produto com profundidade e rotação.
+- **Interação:** manter ações familiares (favoritar, pesquisar, escolher tamanho, ver detalhe e adicionar ao carrinho); cartões da passarela abrem o produto; nenhum texto deve sugerir que dados fictícios sejam estoque real.
+- **Animação:** prioridade para a passarela de cartões de moda em perspectiva CSS 3D, rotação suave e contínua, pausa/retomada por botão, pausa por hover/foco e respeito a `prefers-reduced-motion`. A animação usa os produtos existentes sem carregar modelos 3D externos.
 - **Tipografia:** Cormorant Garamond em títulos e Jost em controles e corpo, mantendo a hierarquia atual.
 - **Essência da marca:** moda feminina e infantil apresentada com curadoria e atendimento próximo; personalidade acolhedora, elegante e versátil.
 - **Voz:** português brasileiro, direta e acolhedora. Exemplos: “Escolha sua próxima peça” e “Veja tamanhos e detalhes”.
@@ -36,17 +36,18 @@ A aplicação existente usa Node/Express e API serverless no Vercel, com banco J
 
 ## Entregas do escopo
 
-1. Criar cinco imagens fotorrealistas originais, sem marcas ou textos: três produtos adultos femininos e dois produtos infantis com vestimenta cotidiana apropriada e pose de catálogo familiar.
-2. Preencher o catálogo padrão com vários itens de demonstração, fotos individuais, categorias, descrições, cores e opções de tamanho; identificar na faixa superior que produtos, preços e disponibilidade são ilustrativos.
-3. Manter navegação, busca, filtros, seleção de tamanhos, detalhes, carrinho e finalização pelo WhatsApp compatíveis com a estrutura de dados existente.
-4. Permitir que o painel mantenha imagens estáticas locais em `/img/` ao editar itens, além de imagens já carregadas em `/uploads/`, sem aceitar URLs arbitrárias.
-5. Alinhar metadados e textos centrais com a marca Dani Modas e a ampliação da vitrine para moda feminina e infantil, preservando telefone, links de contato e políticas já configurados.
-6. Verificar sintaxe, build/runtime, API e caminhos das imagens. Usar uma prévia Vercel para evitar substituir conteúdo de produção antes de confirmação explícita.
-7. Deixar a integração das animações 3D do usuário como dependência externa: o usuário precisa fornecer os arquivos `.glb`/`.gltf` ou uma URL acessível; não substituir esses modelos por conteúdo gerado.
+1. Ampliar o catálogo padrão para pelo menos 10 produtos adultos e 10 infantis, com peças e paletas variadas, descrições, tamanhos adequados e fotos individuais; roupas infantis devem ser cotidianas e apropriadas.
+2. Criar uma passarela de produtos em CSS 3D em posição de destaque, usando imagens do catálogo, rotação perceptível, pausa/retomada acessível, comportamento responsivo e respeito a `prefers-reduced-motion`.
+3. Manter navegação, busca, filtros, tamanhos, detalhes, carrinho e finalização pelo WhatsApp compatíveis com os produtos novos.
+4. Permitir que o painel mantenha imagens estáticas locais em `/img/` ao editar itens, além de imagens em `/uploads/`, sem aceitar URLs arbitrárias.
+5. Preservar metadados, marca Dani Modas, telefone, canais de contato e políticas já configurados; identificar produtos, fotos, preços e disponibilidade como demonstração.
+6. Verificar sintaxe, build/runtime, API, contagens de produtos e caminhos das imagens; publicar a mudança somente em uma branch de prévia Vercel, sem substituir produção.
+7. Se o usuário fornecer posteriormente arquivos de animações 3D próprios (`.glb`/`.gltf` ou equivalentes), integrá-los sem substituir os originais; a passarela CSS 3D atual não depende desses arquivos.
 
 ## Dados e limites
 
-- As cinco peças, imagens, valores, tamanhos e disponibilidade serão exemplos, não declarações de estoque ou preços comerciais reais.
+- Produtos, imagens, valores, tamanhos e disponibilidade são exemplos, não declarações de estoque ou preços comerciais reais.
+- Algumas entradas reutilizam imagens ilustrativas existentes enquanto a cota diária de geração impede criar as dez fotos individuais restantes; as referências não devem ser tratadas como fotos exatas do item até essa substituição.
 - Não inventar depoimentos, endereço, dados de pagamento ou promessas de entrega.
 - Manter o WhatsApp e demais canais que já existem no projeto.
-- Não fazer deploy de produção nem criar projeto novo no Vercel sem necessidade; usar o projeto associado ao repositório e uma implantação de prévia quando disponível.
+- Não fazer deploy de produção nem criar projeto novo no Vercel; usar o projeto associado ao repositório e a implantação de prévia.
