@@ -71,13 +71,17 @@ router.put('/testimonials', (req, res) => {
 // ---------- produtos ----------
 function readProduct(b) {
   const d = db.get();
-  const price = money(b.price), promo = b.promoPrice === '' || b.promoPrice == null ? 0 : money(b.promoPrice);
+const price = money(b.price), promo = b.promoPrice === '' || b.promoPrice == null ? 0 : money(b.promoPrice);
   if (!str(b.name)) return { error: 'Informe o nome do produto.' };
   if (!(price > 0)) return { error: 'Informe um preço válido.' };
   if (Number.isNaN(promo) || (promo && promo >= price)) return { error: 'O preço promocional deve ser menor que o preço.' };
   if (!d.categories.some(c => c.id === b.categoryId)) return { error: 'Escolha uma categoria.' };
   const stock = b.stock === '' || b.stock == null ? null : Math.max(0, parseInt(b.stock, 10) || 0);
-  const images = (Array.isArray(b.images) ? b.images : []).filter(u => typeof u === 'string' && u.startsWith('/uploads/')).slice(0, 10);
+  const safeImage = u => typeof u === 'string' && (
+    /^\/uploads\/[A-Za-z0-9._-]+$/.test(u) ||
+    /^\/img\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp|gif)$/i.test(u)
+  );
+  const images = (Array.isArray(b.images) ? b.images : []).filter(safeImage).slice(0, 10);
   return { value: {
     name: str(b.name, 120), description: str(b.description, 2000), price, promoPrice: promo,
     categoryId: b.categoryId, images, sizes: list(b.sizes), soldOut: list(b.soldOut), colors: list(b.colors),

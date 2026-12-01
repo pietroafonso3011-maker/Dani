@@ -7,20 +7,62 @@ const DATA = process.env.DATA_DIR || (VERCEL_TMP ? path.join(VERCEL_TMP, 'data')
 const UPLOADS = process.env.UPLOAD_DIR || (VERCEL_TMP ? path.join(VERCEL_TMP, 'uploads') : path.join(__dirname, '..', 'uploads'));
 const FILE = path.join(DATA, 'db.json');
 
+const demoProducts = [
+  {
+    id: 'demo-conjunto-linho', name: 'Conjunto Linho Natural',
+    description: 'Camisa leve e calça pantalona em tom natural, com caimento confortável para um look elegante do dia a dia.',
+    price: 219.90, promoPrice: 0, categoryId: 'c4', images: ['/img/produto-linho-adulto.webp'],
+    sizes: ['P', 'M', 'G', 'GG'], soldOut: [], colors: ['Natural'], stock: null,
+    available: true, isNew: true, bestSeller: true, featured: true
+  },
+  {
+    id: 'demo-vestido-midi', name: 'Vestido Midi Jardim',
+    description: 'Vestido midi terracota com estampa floral delicada e mangas curtas. Uma peça leve para passeios e encontros.',
+    price: 169.90, promoPrice: 0, categoryId: 'c3', images: ['/img/produto-vestido-adulto.webp'],
+    sizes: ['P', 'M', 'G', 'GG'], soldOut: [], colors: ['Terracota'], stock: null,
+    available: true, isNew: true, bestSeller: false, featured: true
+  },
+  {
+    id: 'demo-look-azul', name: 'Look Camisa Azul + Calça Areia',
+    description: 'Conjunto coordenado com camisa azul de toque leve e calça reta areia, para compor produções versáteis.',
+    price: 239.90, promoPrice: 0, categoryId: 'c4', images: ['/img/produto-camisa-adulto.webp'],
+    sizes: ['P', 'M', 'G', 'GG'], soldOut: [], colors: ['Azul e areia'], stock: null,
+    available: true, isNew: false, bestSeller: true, featured: false
+  },
+  {
+    id: 'demo-jardineira-infantil', name: 'Jardineira Mini Lilás',
+    description: 'Jardineira jeans com camiseta lilás de algodão, pensada para acompanhar brincadeiras e passeios.',
+    price: 99.90, promoPrice: 0, categoryId: 'c9', images: ['/img/produto-infantil-menina.webp'],
+    sizes: ['4', '6', '8', '10', '12'], soldOut: [], colors: ['Lilás e jeans'], stock: null,
+    available: true, isNew: true, bestSeller: false, featured: true
+  },
+  {
+    id: 'demo-conjunto-infantil', name: 'Conjunto Listrado Mini',
+    description: 'Camiseta listrada em algodão e bermuda confortável em tom cáqui, um conjunto fácil para o dia a dia.',
+    price: 89.90, promoPrice: 0, categoryId: 'c9', images: ['/img/produto-infantil-menino.webp'],
+    sizes: ['4', '6', '8', '10', '12'], soldOut: [], colors: ['Verde e cáqui'], stock: null,
+    available: true, isNew: false, bestSeller: true, featured: false
+  }
+];
+
 const defaults = () => ({
   settings: {
-    name: 'Use Modas', whatsapp: '555384643971',
+    name: 'Dani Modas', whatsapp: '555384643971',
     instagram: 'https://www.instagram.com/use_modas_01',
-    logo: '/img/logo.jpg', promoText: '', hours: '', contact: '',
+    logo: '/img/logo.jpg',
+    promoText: 'Vitrine de demonstração · fotos e produtos ilustrativos · valores de referência',
+    hours: '', contact: '',
     responseTime: 'Respondemos o mais rápido possível pelo WhatsApp.',
     address: '', mapsUrl: '', analyticsId: process.env.GA_MEASUREMENT_ID || '',
     delivery: 'Consulte as opções de entrega e retirada pelo WhatsApp.',
     privacy: 'Usamos os dados enviados no WhatsApp apenas para atender seu pedido. Não vendemos nem compartilhamos seus dados para publicidade.',
     terms: 'Os preços e a disponibilidade são confirmados no atendimento. A compra só é concluída após a confirmação da loja.'
   },
-  categories: ['Blusas', 'Calças', 'Vestidos', 'Conjuntos', 'Saias', 'Shorts', 'Croppeds', 'Jaquetas']
+  categories: ['Blusas', 'Calças', 'Vestidos', 'Conjuntos', 'Saias', 'Shorts', 'Croppeds', 'Jaquetas', 'Infantil']
     .map((name, i) => ({ id: 'c' + (i + 1), name })),
-  banners: [], products: [], testimonials: [], users: [], sessions: []
+  banners: [{ title: 'Moda para todos os momentos', text: 'Peças para mulheres e pequenos, com o carinho de sempre.', image: '' }],
+  products: demoProducts.map(p => ({ ...p, images: [...p.images], sizes: [...p.sizes], soldOut: [...p.soldOut], colors: [...p.colors] })),
+  testimonials: [], users: [], sessions: []
 });
 
 let db;
