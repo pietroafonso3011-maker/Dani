@@ -118,3 +118,10 @@ footer:before{content:"";position:absolute;width:360px;height:360px;right:-130px
 @media(max-width:760px){.hero-editorial{grid-template-columns:1fr;min-height:0;padding-top:32px;padding-bottom:24px;gap:18px}.hero-copy h1{font-size:clamp(42px,12vw,68px)}.hero-stage{min-height:300px;aspect-ratio:1.22/1}.hero-fallback{object-position:center 35%}.collection-overview{display:block;margin-top:38px;padding:24px 16px}.collection-switch{margin-top:18px}.collection-heading{align-items:flex-start;flex-direction:column;gap:4px}.collection-heading>.demo-flag{margin:0}.collection-section{margin:40px auto}.stage-instruction{font-size:10px}.hero-actions .btn{padding:12px 17px}}
 @media(max-width:420px){.hero-editorial{padding-left:14px;padding-right:14px}.hero-stage{min-height:270px}.hero-copy h1{font-size:42px}.collection-switch .btn{flex:1}.demo-banner{margin-left:12px;margin-right:12px;font-size:12px}.collection-section{padding:0 12px}.grid{gap:20px 10px}}
 @media(prefers-reduced-motion:reduce){.hero-fallback,#hero3d{transition:none}}
+
+
+/* Evita overflow em telas estreitas: altura fluida, largura limitada ao grid e busca flexível. */
+.hero-stage{width:100%;height:clamp(320px,38vw,460px);min-height:0;aspect-ratio:auto}
+.bar input[type="search"]{min-width:0}
+.bar select{max-width:40%}
+@media(max-width:760px){.hero-stage{height:clamp(250px,65vw,340px);min-height:0;aspect-ratio:auto}}

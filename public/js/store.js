@@ -25,9 +25,9 @@ async function load() {
   if (!sr.ok || !prd.ok) throw new Error('API indisponível');
   const s = await sr.json(), apiProducts = await prd.json();
   const apiCats = Array.isArray(s.categories) ? s.categories : [];
-  const missingNames = [...new Set(DEMO.map(p => p.category).filter(name => !apiCats.some(c => String(c.name).toLowerCase() === name.toLowerCase())))];
+  const missingNames = [...new Set(DEMOS.map(p => p.category).filter(name => !apiCats.some(c => String(c.name).toLowerCase() === name.toLowerCase())))];
   const cats = [...apiCats, ...missingNames.map(name => ({ id: `demo-cat-${slug(name)}`, name }))];
-  const demos = DEMO.map(p => {
+  const demos = DEMOS.map(p => {
     const c = cats.find(x => String(x.name).toLowerCase() === p.category.toLowerCase());
     return { ...p, categoryId: c ? c.id : `demo-cat-${slug(p.category)}`, demo: true, inStock: true, stock: null };
   });
